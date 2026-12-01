@@ -1,8 +1,10 @@
 #include "PPMLoader.h"
+#include "Timer.h"
 #include <charconv>
-#include <vector>
 #include <fstream>
 #include <iostream>
+#include <vector>
+
 std::vector<std::string> getTokens(char *str, size_t size) {
     std::vector<std::string> output;
     char                    *ptr = str;
@@ -31,10 +33,11 @@ std::vector<std::string> getTokens(char *str, size_t size) {
     return output;
 }
 
-void loadPPM(const std::string filename, u32 **pbuffer, size2 *res) {
-    unsigned int width       = 0;
-    unsigned int height      = 0;
-    unsigned int channelSize = 0;
+void loadPPM(const std::string filename, uint32_t **pbuffer, size2 *res) {
+    Timer    timer;
+    uint32_t width       = 0;
+    uint32_t height      = 0;
+    uint32_t channelSize = 0;
 
     std::ifstream ifs;
     ifs.open(filename, std::ios::binary | std::ios::ate);
@@ -67,17 +70,19 @@ void loadPPM(const std::string filename, u32 **pbuffer, size2 *res) {
     }
 
     size_t bufferSize = width * height;
-    *pbuffer          = (u32 *)malloc(bufferSize * sizeof(u32));
+    *pbuffer          = (uint32_t *)malloc(bufferSize * sizeof(uint32_t));
     // std::cout << "Tokens Size:" << tokens.size() << "\n";
     for (uint32_t i = 4; i < tokens.size(); i += 3) {
 
-        u32 color = 0;
-        u32 R, G, B;
+        uint32_t color = 0;
+        uint32_t R, G, B;
         std::from_chars(tokens[i].c_str(), tokens[i].c_str() + tokens[i].length(), R);
         std::from_chars(tokens[i + 1].c_str(), tokens[i + 1].c_str() + tokens[i + 1].length(), G);
         std::from_chars(tokens[i + 2].c_str(), tokens[i + 2].c_str() + tokens[i + 2].length(), B);
-        color                   = u32((R << 16) | (G << 8) | (B));
+        color                   = uint32_t((R << 16) | (G << 8) | (B));
         (*pbuffer)[(i - 4) / 3] = color;
     }
     *res = { width, height };
+    timer.Stop();
+    // std::cout << "LoadPPM() : " << timer.dtms << " ms\n";
 }

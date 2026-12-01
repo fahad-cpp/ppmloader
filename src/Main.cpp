@@ -1,41 +1,33 @@
 #include "PPMLoader.h"
 #include "Renderer.h"
-#include <thread>
-#include <iostream>
 #include "Window.h"
-int
-WinMain([[maybe_unused]]HINSTANCE hInstance,[[maybe_unused]] HINSTANCE hPrevInstance,[[maybe_unused]] LPSTR lpCmdLine,[[maybe_unused]] int nShowCmd){
-    int argc;
-
-    wchar_t** argv = CommandLineToArgvW(
-        GetCommandLineW(),
-        &argc
-    );
-    if(argc != 2){
+#include <iostream>
+#include <thread>
+int programMain(int argc, char *argv[]) {
+    if (argc != 2) {
         std::cout << "Usage: ppmloader.exe x.ppm\n";
         return 0;
     }
-    u32* imageBuffer = nullptr;
-    std::wstring ws = argv[1];
-    std::string filename = std::string(ws.begin(),ws.end());
-    size2 buffersize;
+    std::string filename = argv[1];
+    size2       buffersize;
+    u32        *imageBuffer = nullptr;
 
-    std::thread ppmThread(loadPPM,filename,&imageBuffer,&buffersize);
-    
-    std::string windowName = "PPMLoader - "+filename;
-    Window window(windowName.c_str(),0,0,"res\\icon.ico");
+    std::thread ppmThread(loadPPM, filename, &imageBuffer, &buffersize);
+
+    std::string windowName = "PPMLoader - " + filename;
+    Window      window(windowName.c_str(), 0, 0, "res\\icon.ico");
     window.removeConsole();
     Renderer renderer(&window);
     ppmThread.join();
-    if(imageBuffer == nullptr){
-        MessageBoxA(window.get(),"Invalid ppm file","ERROR",MB_OK);
+    if (imageBuffer == nullptr) {
+        MessageBoxA(window.get(), "Invalid ppm file", "ERROR", MB_OK);
         return 1;
     }
-    window.resize(buffersize.x,buffersize.y);
+    window.resize(buffersize.x, buffersize.y);
     window.hideWindow(false);
-    while(window.isOpen()){
+    while (window.isOpen()) {
         renderer.clear(0x000000);
-        renderer.drawBuffer(imageBuffer,buffersize);
+        renderer.drawBuffer(imageBuffer, buffersize);
         window.swapBuffers();
         window.processMessages();
         std::this_thread::sleep_for(std::chrono::milliseconds(9));
@@ -43,4 +35,14 @@ WinMain([[maybe_unused]]HINSTANCE hInstance,[[maybe_unused]] HINSTANCE hPrevInst
 
     free(imageBuffer);
     return 0;
+}
+int main(int argc, char *argv[]) {
+    return programMain(argc, argv);
+}
+int WINAPI WinMain(
+    HINSTANCE,
+    HINSTANCE,
+    LPSTR,
+    int) {
+    return programMain(__argc, __argv);
 }

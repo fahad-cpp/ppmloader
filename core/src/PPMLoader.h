@@ -1,10 +1,7 @@
 #pragma once
 #include <string>
-
-
-typedef unsigned int u32;
-typedef unsigned char u8;
-struct size2{
-    u32 x,y;
+#include <cstdint>
+struct size2 {
+    uint32_t x, y;
 };
-void loadPPM(const std::string filename,u32** pbuffer,size2* res);
+void loadPPM(const std::string filename, uint32_t **pbuffer, size2 *res);
