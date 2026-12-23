@@ -28,6 +28,7 @@ void Renderer::clear(u32 color) {
         buffer[i] = color;
     }
 }
+//TODO: allow resizing window and filter the image
 void Renderer::drawBuffer(u32 *buffer, size2 dimension) {
     for (uint32_t y = 0; y < dimension.y; y++) {
         for (uint32_t x = 0; x < dimension.x; x++) {
